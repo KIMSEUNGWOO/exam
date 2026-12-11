@@ -10,11 +10,22 @@
   <header class="site-header">
     <h1>내 차 소모품 점검 및 정비 예산 플래너</h1>
     <p class="subtitle">
-      운전자가 주행거리에 맞춰 소모품 교체 필요 여부를 확인하고, 가용 예산과 정비 방식에 맞는 실행 계획을 세우는 서비스입니다.
+      주행거리에 맞춰 소모품 교체 시기를 확인하고, 예산과 정비 방식에 맞는 계획을 세워 저장해 두는 페이지입니다.
     </p>
+    <nav class="top-nav">
+      <a href="#step1-section" class="nav-link">점검·예산 계산</a>
+      <a href="#plans-section" class="nav-link">내 정비 계획</a>
+    </nav>
   </header>
 
   <main class="container">
+    <div id="draft-banner" class="draft-banner is-hidden" role="status" aria-live="polite">
+      <p id="draft-banner-text">이전에 작성하던 내용을 불러왔습니다.</p>
+      <button type="button" id="btn-clear-draft" class="btn-outline btn-sm">처음부터 입력하기</button>
+    </div>
+
+    <p id="status-notice" class="feedback-msg is-info is-hidden" role="status" aria-live="polite"></p>
+
     <section id="step1-section" class="card">
       <div class="step-badge">1단계: 상태 점검</div>
       <h2>소모품 상태 점검하기</h2>
@@ -24,9 +35,9 @@
         <label for="part-select">1. 점검할 소모품 선택</label>
         <select id="part-select">
           <option value="">-- 소모품을 선택하세요 --</option>
-          <option value="oil">엔진오일 세트 (권장 주기: 10,000km / 기본 부품비: 45,000원)</option>
-          <option value="coolant">냉각수·부동액 (권장 주기: 40,000km / 기본 부품비: 35,000원)</option>
-          <option value="brake">브레이크 패드 (권장 주기: 30,000km / 기본 부품비: 60,000원)</option>
+          <option value="oil">엔진오일 세트 (권장 주기: 10,000km / 부품비: 45,000원)</option>
+          <option value="coolant">냉각수·부동액 (권장 주기: 40,000km / 부품비: 35,000원)</option>
+          <option value="brake">브레이크 패드 (권장 주기: 30,000km / 부품비: 60,000원)</option>
         </select>
       </div>
 
@@ -55,7 +66,7 @@
       <div class="step-badge badge-new">2단계: 예산 시뮬레이션</div>
       <h2>정비 방식 선택 및 예산 시뮬레이션</h2>
       <p id="step2-context" class="context-banner"></p>
-      <p class="guide-text">정비 방식을 선택하고 현재 사용할 수 있는 예산을 입력하면, 진행 가능 여부와 실행 체크리스트를 만들어 드립니다.</p>
+      <p class="guide-text">정비 방식을 고르고 사용할 예산을 입력하면 진행 가능 여부와 체크리스트를 보여줍니다.</p>
 
       <div class="form-group">
         <label for="method-select">1. 희망하는 정비 방식 선택</label>
@@ -67,7 +78,7 @@
 
       <div class="form-group">
         <label for="budget-input">2. 내 가용 예산 입력 (10,000원 ~ 500,000원 사이 숫자만 입력)</label>
-        <input type="number" id="budget-input" placeholder="예: 80000" min="10000" max="500000" step="1000" />
+        <input type="number" id="budget-input" placeholder="예: 100000" min="10000" max="500000" step="1000" />
       </div>
 
       <p id="step2-error" class="feedback-msg is-error is-hidden" role="alert"></p>
@@ -82,12 +93,37 @@
         <p id="step2-result-desc"></p>
         <ul id="step2-checklist" class="checklist is-hidden"></ul>
 
+        <div id="save-action-area" class="save-action-area is-hidden">
+          <button type="button" id="btn-save-plan" class="btn-accent">이 정비 계획 저장하기</button>
+        </div>
+
+        <p id="save-feedback" class="feedback-msg is-hidden" role="status" aria-live="polite"></p>
+
+        <div id="save-complete-actions" class="btn-group is-hidden">
+          <button type="button" id="btn-view-plans" class="btn-primary">내 정비 계획 보기</button>
+        </div>
+
         <div class="btn-group next-actions">
-          <button type="button" id="btn-edit-step2" class="btn-outline">예산·방식 다시 수정 (입력값 유지)</button>
-          <button type="button" id="btn-back-step1" class="btn-outline">1단계로 돌아가기 (기존 값 유지)</button>
-          <button type="button" id="btn-reset-all" class="btn-danger">처음부터 다시 시작 (전체 초기화)</button>
+          <button type="button" id="btn-edit-step2" class="btn-outline">예산·방식 다시 수정</button>
+          <button type="button" id="btn-back-step1" class="btn-outline">1단계로 돌아가기</button>
+          <button type="button" id="btn-reset-all" class="btn-danger">처음부터 다시 시작</button>
         </div>
       </div>
+    </section>
+
+    <section id="plans-section" class="card">
+      <div class="step-badge badge-plans">3단계: 내 정비 계획</div>
+      <h2 id="plans-heading" tabindex="-1">저장한 정비 계획</h2>
+      <p class="guide-text">저장한 정비 계획을 상태별로 보거나 취소·복구할 수 있습니다.</p>
+
+      <div class="filter-group">
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="false">전체</button>
+        <button type="button" class="filter-btn is-active" data-filter="active" aria-pressed="true">저장됨</button>
+        <button type="button" class="filter-btn" data-filter="canceled" aria-pressed="false">취소됨</button>
+      </div>
+
+      <p id="plans-count" class="plans-count" aria-live="polite"></p>
+      <div id="plans-list" class="plans-list"></div>
     </section>
   </main>
 
